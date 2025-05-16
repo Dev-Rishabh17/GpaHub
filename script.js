@@ -1,10 +1,11 @@
 
+
 const menuIcon = document.querySelector('#menu-icon');
 const navbar = document.querySelector('.navbar');
 const sections = document.querySelectorAll('section');
 const navLinks = document.querySelectorAll('header nav a');
-const header = document.querySelector('header');
-
+const header = document.querySelector('header')
+const subjectBoxes = document.querySelectorAll('.subjects-box');
 
 
 document.addEventListener('DOMContentLoaded', () => {
