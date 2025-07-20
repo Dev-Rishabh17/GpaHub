@@ -11,16 +11,7 @@
     outline: none;
 }
 
-:root {
-    --bg-color: black;
-    --second-bg-color: #323946;
-    --text-color: #fff;
-    --main-color: #0ef;
-    --glass-bg: rgba(255, 255, 255, 0.1);
-    --glass-border: rgba(255, 255, 255, 0.2);
-    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    --gradient: linear-gradient(45deg, #0ef, #ff6f61, #e73c7e, #23a6d5);
-}
+
 
 html {
     font-size: 62.5%;

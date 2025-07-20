@@ -67,7 +67,7 @@ if (document.querySelector('.multiple-text')) {
 
 if (document.querySelector('.multiple-text-about')) {
     const typedAbout = new Typed('.multiple-text-about', {
-        strings: ['Full Stack Developer', 'Competitive Programmer', 'Tech Enthusiast'],  
+        strings: ['Full Stack Developer', 'Comp. Programmer', 'Tech Enthusiast'],  
         typeSpeed: 80, 
         backSpeed: 100, 
         loop: true, 
@@ -439,3 +439,146 @@ function setVh() {
 }
 window.addEventListener('resize', setVh);
 setVh();
+ document.addEventListener('DOMContentLoaded', () => {
+            // Initialize cursor follower
+            const cursorFollower = document.querySelector('.cursor-follower');
+            const cursorX = { x: 0 };
+            const cursorY = { y: 0 };
+            const followerX = { x: 0 };
+            const followerY = { y: 0 };
+            const speed = 0.2;
+
+            // Draggable elements
+            const draggables = document.querySelectorAll('.draggable');
+            let activeElement = null;
+            let offsetX, offsetY;
+            let isDragging = false;
+
+            // Mouse move listener for cursor follower
+            document.addEventListener('mousemove', (e) => {
+                cursorX.x = e.clientX;
+                cursorY.y = e.clientY;
+
+                if (!isDragging) {
+                    gsap.to(followerX, { x: e.clientX, duration: 0.5 });
+                    gsap.to(followerY, { y: e.clientY, duration: 0.5 });
+                }
+            });
+
+            // Animation loop for smooth follower
+            gsap.ticker.add(() => {
+                if (!isDragging) {
+                    const dx = cursorX.x - followerX.x;
+                    const dy = cursorY.y - followerY.y;
+                    const angle = Math.atan2(dy, dx);
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const force = distance * speed;
+
+                    followerX.x += Math.cos(angle) * force;
+                    followerY.y += Math.sin(angle) * force;
+
+                    cursorFollower.style.left = `${followerX.x}px`;
+                    cursorFollower.style.top = `${followerY.y}px`;
+                }
+            });
+
+            // Make elements draggable
+            draggables.forEach(draggable => {
+                draggable.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    activeElement = draggable;
+                    
+                    // Calculate offset
+                    const rect = draggable.getBoundingClientRect();
+                    offsetX = e.clientX - rect.left;
+                    offsetY = e.clientY - rect.top;
+                    
+                    // Add active class
+                    draggable.classList.add('active');
+                    
+                    // Create ripple effect
+                    createRipple(e, draggable.dataset.color);
+                    
+                    // Animate cursor follower
+                    gsap.to(cursorFollower, {
+                        scale: 1.5,
+                        backgroundColor: draggable.dataset.color,
+                        duration: 0.3
+                    });
+                    
+                    e.preventDefault();
+                });
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging && activeElement) {
+                    // Update element position
+                    gsap.to(activeElement, {
+                        x: e.clientX - offsetX - window.innerWidth/2 + activeElement.offsetWidth/2,
+                        y: e.clientY - offsetY - window.innerHeight/2 + activeElement.offsetHeight/2,
+                        duration: 0.1,
+                        ease: "power2.out"
+                    });
+                    
+                    // Update cursor follower position
+                    followerX.x = e.clientX;
+                    followerY.y = e.clientY;
+                    cursorFollower.style.left = `${followerX.x}px`;
+                    cursorFollower.style.top = `${followerY.y}px`;
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging && activeElement) {
+                    isDragging = false;
+                    
+                    // Add throw effect
+                    const dx = cursorX.x - followerX.x;
+                    const dy = cursorY.y - followerY.y;
+                    
+                    gsap.to(activeElement, {
+                        x: "+=" + dx * 0.2,
+                        y: "+=" + dy * 0.2,
+                        duration: 0.8,
+                        ease: "elastic.out(1, 0.5)"
+                    });
+                    
+                    // Reset cursor follower
+                    gsap.to(cursorFollower, {
+                        scale: 1,
+                        backgroundColor: "rgba(255, 255, 255, 0.7)",
+                        duration: 0.3
+                    });
+                    
+                    activeElement.classList.remove('active');
+                    activeElement = null;
+                }
+            });
+
+            // Ripple effect function
+            function createRipple(e, color) {
+                const ripple = document.createElement('div');
+                ripple.classList.add('ripple');
+                ripple.style.backgroundColor = color;
+                ripple.style.left = `${e.clientX - e.target.getBoundingClientRect().left}px`;
+                ripple.style.top = `${e.clientY - e.target.getBoundingClientRect().top}px`;
+                e.target.appendChild(ripple);
+                
+                gsap.to(ripple, {
+                    scale: 3,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: "power2.out",
+                    onComplete: () => ripple.remove()
+                });
+            }
+
+            // Initial animation for elements
+            gsap.from(draggables, {
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.1,
+                ease: "back.out(1.7)"
+            });
+        });
