@@ -1,5 +1,3 @@
-
-
 const menuIcon = document.querySelector('#menu-icon');
 const navbar = document.querySelector('.navbar');
 const sections = document.querySelectorAll('section');
@@ -581,4 +579,215 @@ setVh();
                 stagger: 0.1,
                 ease: "back.out(1.7)"
             });
+        }); 
+
+        // Add to your existing JavaScript
+// Enhanced GSAP Scroll Animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize GSAP ScrollTrigger
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // Smooth background transitions between sections
+    const sections = gsap.utils.toArray('section');
+    
+    sections.forEach(section => {
+        // Animate each section on scroll
+        gsap.fromTo(section, 
+            { opacity: 0, y: 50 },
+            {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: section,
+                    start: 'top 80%',
+                    end: 'bottom 20%',
+                    toggleActions: 'play none none reverse'
+                }
+            }
+        );
+    });
+    
+    // Enhanced cursor with glass effect
+    const cursor = document.querySelector('.cursor');
+    document.addEventListener('mousemove', (e) => {
+        gsap.to(cursor, {
+            x: e.clientX,
+            y: e.clientY,
+            duration: 0.5,
+            ease: "power2.out"
         });
+    });
+    
+    // Add glass hover effect to interactive elements
+    const interactiveElements = document.querySelectorAll('a, button, .btn, .subjects-box, input, textarea');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.classList.add('glass-hover');
+            gsap.to(cursor, {
+                scale: 1.5,
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                backdropFilter: 'blur(10px)',
+                duration: 0.3
+            });
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            cursor.classList.remove('glass-hover');
+            gsap.to(cursor, {
+                scale: 1,
+                backgroundColor: 'rgba(255, 111, 97, 0.8)',
+                backdropFilter: 'blur(0px)',
+                duration: 0.3
+            });
+        });
+    });
+    
+    // Contact form functionality
+    const contactForm = document.querySelector('.contact form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const formData = {
+                name: this.querySelector('input[type="text"]').value,
+                email: this.querySelector('input[type="email"]').value,
+                mobile: this.querySelector('input[type="number"]').value,
+                subject: this.querySelector('input[placeholder="Email subject"]').value,
+                message: this.querySelector('textarea').value,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Store data in localStorage
+            let submissions = JSON.parse(localStorage.getItem('contactSubmissions') || '[]');
+            submissions.push(formData);
+            localStorage.setItem('contactSubmissions', JSON.stringify(submissions));
+            
+            // Send email (using EmailJS or similar service would be better)
+            // For now, we'll just log and show a success message
+            console.log('Form submission stored:', formData);
+            
+            // Show success message
+            const successMessage = document.createElement('div');
+            successMessage.textContent = 'Message sent successfully!';
+            successMessage.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(15, 14, 23, 0.9);
+                color: #fff;
+                padding: 20px 40px;
+                border-radius: 10px;
+                z-index: 10000;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(238, 187, 195, 0.3);
+            `;
+            document.body.appendChild(successMessage);
+            
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                successMessage.remove();
+                contactForm.reset();
+            }, 3000);
+        });
+    }
+    
+    // Enhanced cosmic background animation
+    function createStars() {
+        const starsContainer = document.createElement('div');
+        starsContainer.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        `;
+        document.body.appendChild(starsContainer);
+        
+        // Create stars
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.style.cssText = `
+                position: absolute;
+                background: white;
+                border-radius: 50%;
+                opacity: ${Math.random() * 0.7 + 0.3};
+            `;
+            
+            const size = Math.random() * 3;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            
+            starsContainer.appendChild(star);
+            
+            // Animate stars
+            gsap.to(star, {
+                opacity: Math.random() * 0.5,
+                duration: Math.random() * 5 + 2,
+                repeat: -1,
+                yoyo: true,
+                ease: "power1.inOut"
+            });
+        }
+    }
+    
+    createStars();
+});
+
+// Enhanced mouse follower with glass effect
+document.addEventListener('DOMContentLoaded', function() {
+    const cursor = document.querySelector('.cursor');
+    
+    // Update cursor style for glass effect
+    cursor.style.cssText = `
+        width: 30px;
+        height: 30px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(5px);
+        border-radius: 50%;
+        pointer-events: none;
+        mix-blend-mode: difference;
+        z-index: 9999;
+    `;
+    
+    // Update cursor position with smoother animation
+    document.addEventListener('mousemove', (e) => {
+        gsap.to(cursor, {
+            x: e.clientX - 15,
+            y: e.clientY - 15,
+            duration: 0.5,
+            ease: "power2.out"
+        });
+    });
+    
+    // Add interactive elements effect
+    const interactiveElements = document.querySelectorAll('a, button, .btn, .subjects-box, input, textarea');
+    
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            gsap.to(cursor, {
+                scale: 1.5,
+                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                backdropFilter: 'blur(10px)',
+                duration: 0.3
+            });
+        });
+        
+        el.addEventListener('mouseleave', () => {
+            gsap.to(cursor, {
+                scale: 1,
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                backdropFilter: 'blur(5px)',
+                duration: 0.3
+            });
+        });
+    });
+});
